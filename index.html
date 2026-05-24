@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fibonacci & Primos — Seguridad Matemática</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+
+  <!-- PARTÍCULAS DE FONDO -->
+  <canvas id="canvas-bg"></canvas>
+
+  <!-- ═══════════════════════════════════
+       ENCABEZADO / PORTADA
+  ═══════════════════════════════════ -->
+  <header id="portada">
+    <div class="header-inner">
+      <div class="badge">Desafío Web · INF-111</div>
+      <h1>
+        <span class="word">Fibonacci</span>
+        <span class="ampersand">&</span>
+        <span class="word">Primos</span>
+      </h1>
+      <p class="subtitle">
+        Generación de claves seguras usando patrones matemáticos de la naturaleza
+      </p>
+      <div class="author-tag">Estudiante: <strong>Tu Nombre Aquí</strong></div>
+    </div>
+    <div class="scroll-hint">↓ explorar</div>
+  </header>
+
+  <main>
+
+    <!-- ═══════════════════════════════════
+         CONTEXTO DEL PROBLEMA
+    ═══════════════════════════════════ -->
+    <section id="contexto">
+      <div class="section-label">01 · Contexto</div>
+      <h2>¿Por qué necesitamos claves seguras?</h2>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-icon">🔐</div>
+          <h3>El problema real</h3>
+          <p>
+            Todos los días millones de contraseñas, PINs y códigos de acceso
+            protegen nuestras cuentas bancarias, redes sociales y datos personales.
+            Una clave débil o predecible puede ser descifrada en segundos.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌿</div>
+          <h3>La solución matemática</h3>
+          <p>
+            La naturaleza ya inventó una secuencia impredecible: <strong>Fibonacci</strong>.
+            Y la matemática pura nos da los <strong>números primos</strong>, usados en
+            criptografía RSA para proteger internet. Combinarlos produce candidatos
+            a claves con propiedades únicas.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════
+         EXPLICACIÓN DEL ALGORITMO
+    ═══════════════════════════════════ -->
+    <section id="algoritmo">
+      <div class="section-label">02 · Algoritmo</div>
+      <h2>¿Cómo funciona?</h2>
+      <div class="algo-steps">
+        <div class="step">
+          <span class="step-num">01</span>
+          <div class="step-body">
+            <h4>Generar la serie Fibonacci</h4>
+            <p>Comenzamos con <code>a=0, b=1</code>. Cada término siguiente es la suma de los dos anteriores: 0, 1, 1, 2, 3, 5, 8, 13, 21…</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">02</span>
+          <div class="step-body">
+            <h4>Filtrar los números primos</h4>
+            <p>Un número primo solo es divisible entre 1 y sí mismo. Revisamos cada término Fibonacci contando sus divisores con un ciclo.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">03</span>
+          <div class="step-body">
+            <h4>Construir la clave</h4>
+            <p>Los Fibonacci-primos encontrados se concatenan para formar una clave numérica larga, impredecible y matemáticamente sólida.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span>script.js — núcleo del algoritmo</span></div>
+        <pre><code><span class="c-kw">function</span> <span class="c-fn">esPrimo</span>(n) {
+  <span class="c-kw">if</span> (n &lt; 2) <span class="c-kw">return false</span>;
+  <span class="c-kw">let</span> contador = 0;
+  <span class="c-kw">for</span> (<span class="c-kw">let</span> i = 1; i &lt;= n; i++) {
+    <span class="c-kw">if</span> (n % i === 0) contador++;
+  }
+  <span class="c-kw">return</span> contador === 2;
+}
+
+<span class="c-kw">function</span> <span class="c-fn">fibonacciPrimos</span>(terminos) {
+  <span class="c-kw">let</span> a = 0, b = 1, c;
+  <span class="c-kw">let</span> primos = [];
+  <span class="c-kw">for</span> (<span class="c-kw">let</span> i = 0; i &lt; terminos; i++) {
+    <span class="c-kw">if</span> (<span class="c-fn">esPrimo</span>(a)) primos.push(a);
+    c = a + b;  a = b;  b = c;
+  }
+  <span class="c-kw">return</span> primos;
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════
+         HERRAMIENTA INTERACTIVA
+    ═══════════════════════════════════ -->
+    <section id="herramienta">
+      <div class="section-label">03 · Herramienta</div>
+      <h2>Generador interactivo</h2>
+
+      <div class="tool-wrapper">
+        <!-- PANEL A: Fibonacci + Primos combinados -->
+        <div class="tool-card" id="panel-combinado">
+          <h3>🔑 Generador de Clave Segura</h3>
+          <p class="tool-desc">Ingresa cuántos términos Fibonacci quieres analizar y cuántos dígitos tendrá tu clave.</p>
+
+          <div class="form-group">
+            <label for="terminos">Términos Fibonacci a generar</label>
+            <input type="number" id="terminos" min="5" max="50" value="20" placeholder="Ej: 20" />
+          </div>
+          <div class="form-group">
+            <label for="longitud">Longitud de clave deseada (dígitos)</label>
+            <input type="number" id="longitud" min="4" max="30" value="8" placeholder="Ej: 8" />
+          </div>
+          <button id="btn-generar" onclick="generarClave()">⚡ Generar Clave</button>
+
+          <div id="resultado-clave" class="resultado hidden">
+            <div class="res-label">Tu clave segura</div>
+            <div id="clave-display" class="clave-display"></div>
+            <div id="info-clave" class="info-clave"></div>
+          </div>
+        </div>
+
+        <!-- PANEL B: Verificador primo -->
+        <div class="tool-card" id="panel-primo">
+          <h3>🔍 Verificador de Número Primo</h3>
+          <p class="tool-desc">¿Tu número puede usarse como clave básica de seguridad? Descúbrelo aquí.</p>
+
+          <div class="form-group">
+            <label for="numero">Ingresa un número</label>
+            <input type="number" id="numero" min="1" max="999999" placeholder="Ej: 97" />
+          </div>
+          <button id="btn-verificar" onclick="verificarPrimo()">🔎 Verificar</button>
+
+          <div id="resultado-primo" class="resultado hidden">
+            <div id="primo-display" class="primo-display"></div>
+            <div id="info-primo" class="info-primo"></div>
+          </div>
+        </div>
+
+        <!-- PANEL C: Serie Fibonacci visual -->
+        <div class="tool-card tool-card--wide" id="panel-serie">
+          <h3>📊 Visualizador de Serie Fibonacci</h3>
+          <p class="tool-desc">Observa la secuencia completa e identifica cuáles valores son primos.</p>
+
+          <div class="form-group form-inline">
+            <div>
+              <label for="terminos-vis">Cantidad de términos</label>
+              <input type="number" id="terminos-vis" min="3" max="30" value="15" placeholder="Ej: 15" />
+            </div>
+            <button id="btn-visualizar" onclick="visualizarSerie()">📈 Visualizar</button>
+          </div>
+
+          <div id="resultado-serie" class="resultado hidden">
+            <div class="serie-leyenda">
+              <span class="badge-primo">● Primo</span>
+              <span class="badge-normal">● No primo</span>
+            </div>
+            <div id="serie-display" class="serie-display"></div>
+            <div id="tabla-display" class="tabla-display"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════
+         CONCLUSIÓN
+    ═══════════════════════════════════ -->
+    <section id="conclusion">
+      <div class="section-label">04 · Conclusión</div>
+      <h2>Matemáticas que protegen el mundo real</h2>
+      <div class="conclusion-grid">
+        <div class="conclusion-item">
+          <span class="con-icon">🌀</span>
+          <p>La serie de Fibonacci genera números impredecibles que no siguen un patrón lineal, dificultando su adivinación.</p>
+        </div>
+        <div class="conclusion-item">
+          <span class="con-icon">🔢</span>
+          <p>Los números primos son la base de RSA, el algoritmo que protege millones de transacciones bancarias diariamente.</p>
+        </div>
+        <div class="conclusion-item">
+          <span class="con-icon">⚡</span>
+          <p>Combinar ambos conceptos produce claves que son matemáticamente sólidas, fáciles de generar y difíciles de predecir.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════
+         ENLACES
+    ═══════════════════════════════════ -->
+    <section id="enlaces">
+      <div class="section-label">05 · Links</div>
+      <h2>Entregables</h2>
+      <div class="links-row">
+        <a href="#" class="link-btn link-btn--gh" id="link-repo">
+          <span>⌥</span> Repositorio GitHub
+        </a>
+        <a href="#" class="link-btn link-btn--live" id="link-live">
+          <span>◉</span> Página publicada
+        </a>
+      </div>
+      <p class="links-note">Reemplaza los <code>href="#"</code> con tus enlaces reales antes de entregar.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Desafío Web · Fibonacci & Números Primos · INF-111 · <span id="anio"></span></p>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

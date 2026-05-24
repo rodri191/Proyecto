@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fibonacci & Primos — Seguridad Matemática</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+/* ═══════════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════════ */
+:root {
+  --bg:       #07080d;
+  --surface:  #0e1018;
+  --surface2: #151720;
+  --border:   #1e2230;
+  --accent:   #00e5a0;
+  --accent2:  #7b5cff;
+  --gold:     #f5c842;
+  --text:     #c8cde0;
+  --text-dim: #5a607a;
+  --heading:  #f0f2ff;
+  --danger:   #ff4d6d;
+
+  --font-heading: 'Syne', sans-serif;
+  --font-mono:    'Space Mono', monospace;
+
+  --radius: 12px;
+  --radius-lg: 20px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ═══════════════════════════════════════════
+   CANVAS FONDO
+═══════════════════════════════════════════ */
+#canvas-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* ═══════════════════════════════════════════
+   HEADER / PORTADA
+═══════════════════════════════════════════ */
+header#portada {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+header#portada::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(0,229,160,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 80% 80%, rgba(123,92,255,0.07) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.header-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 800px;
+  animation: fadeUp 1s ease both;
+}
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(0,229,160,0.3);
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  margin-bottom: 2rem;
+  animation: fadeUp 1s 0.1s ease both;
+}
+
+header h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 10vw, 7.5rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--heading);
+  letter-spacing: -0.03em;
+  margin-bottom: 1.5rem;
+  animation: fadeUp 1s 0.2s ease both;
+}
+
+header h1 .word { display: inline-block; }
+
+header h1 .ampersand {
+  display: inline-block;
+  color: var(--accent);
+  margin: 0 0.2em;
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.subtitle {
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  color: var(--text-dim);
+  max-width: 520px;
+  margin: 0 auto 2rem;
+  animation: fadeUp 1s 0.3s ease both;
+}
+
+.author-tag {
+  display: inline-block;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 0.5rem 1.2rem;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  animation: fadeUp 1s 0.4s ease both;
+}
+
+.author-tag strong { color: var(--gold); }
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  letter-spacing: 0.2em;
+  animation: bounce 2s ease infinite;
+}
+
+/* ═══════════════════════════════════════════
+   MAIN & SECTIONS
+═══════════════════════════════════════════ */
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+section { padding: 6rem 0 3rem; }
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+section h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 800;
+  color: var(--heading);
+  line-height: 1.1;
+  margin-bottom: 2.5rem;
+}
+
+/* ═══════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════ */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.card:hover { border-color: rgba(0,229,160,0.3); transform: translateY(-4px); }
+
+.card-accent {
+  border-color: rgba(0,229,160,0.2);
+  background: linear-gradient(135deg, rgba(0,229,160,0.05), var(--surface));
+}
+
+.card-icon { font-size: 2rem; margin-bottom: 1rem; }
+
+.card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--heading);
+  margin-bottom: 0.75rem;
+}
+
+.card p { color: var(--text); font-size: 0.9rem; }
+
+/* ═══════════════════════════════════════════
+   ALGORITMO STEPS
+═══════════════════════════════════════════ */
+.algo-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  transition: border-color var(--transition);
+}
+
+.step:hover { border-color: var(--accent2); }
+
+.step-num {
+  font-family: var(--font-heading);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--border);
+  min-width: 3rem;
+  line-height: 1;
+}
+
+.step-body h4 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--heading);
+  margin-bottom: 0.4rem;
+}
+
+.step-body p { font-size: 0.88rem; color: var(--text); }
+
+.code-block {
+  background: #070910;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.code-header {
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.25rem;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+pre {
+  padding: 1.5rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.8;
+}
+
+code { font-family: var(--font-mono); }
+.c-kw { color: #7b5cff; }
+.c-fn { color: #00e5a0; }
+
+/* ═══════════════════════════════════════════
+   HERRAMIENTA / FORMULARIOS
+═══════════════════════════════════════════ */
+.tool-wrapper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.tool-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  transition: border-color var(--transition);
+}
+
+.tool-card:hover { border-color: rgba(123,92,255,0.4); }
+.tool-card--wide { grid-column: 1 / -1; }
+
+.tool-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--heading);
+  margin-bottom: 0.5rem;
+}
+
+.tool-desc { font-size: 0.83rem; color: var(--text-dim); margin-bottom: 1.5rem; }
+
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+
+.form-inline { flex-direction: row; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+
+.form-inline > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 140px;
+}
+
+label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+input[type="number"] {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--heading);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  padding: 0.75rem 1rem;
+  width: 100%;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+input[type="number"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,229,160,0.12);
+}
+
+button {
+  background: linear-gradient(135deg, var(--accent2), #5a3dcc);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.85rem 1.5rem;
+  width: 100%;
+  transition: opacity var(--transition), transform var(--transition), box-shadow var(--transition);
+  margin-top: 0.5rem;
+}
+
+button:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(123,92,255,0.3); }
+button:active { transform: translateY(0); }
+
+.form-inline button { width: auto; padding: 0.75rem 1.5rem; white-space: nowrap; margin-top: 0; }
+
+/* ═══════════════════════════════════════════
+   RESULTADOS
+═══════════════════════════════════════════ */
+.resultado { margin-top: 1.5rem; animation: fadeUp 0.5s ease both; }
+.resultado.hidden { display: none; }
+
+.res-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 0.5rem;
+}
+
+.clave-display {
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  word-break: break-all;
+  padding: 1rem;
+  background: rgba(0,229,160,0.06);
+  border: 1px solid rgba(0,229,160,0.2);
+  border-radius: var(--radius);
+  text-align: center;
+  margin-bottom: 0.75rem;
+}
+
+.info-clave { font-size: 0.8rem; color: var(--text-dim); line-height: 1.6; }
+.info-clave span { color: var(--gold); }
+
+.primo-display {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 800;
+  padding: 1rem 1.5rem;
+  border-radius: var(--radius);
+  text-align: center;
+  margin-bottom: 0.75rem;
+}
+
+.primo-display.es-primo {
+  background: rgba(0,229,160,0.1);
+  border: 1px solid rgba(0,229,160,0.3);
+  color: var(--accent);
+}
+
+.primo-display.no-es-primo {
+  background: rgba(255,77,109,0.1);
+  border: 1px solid rgba(255,77,109,0.3);
+  color: var(--danger);
+}
+
+.info-primo { font-size: 0.82rem; color: var(--text-dim); }
+
+.serie-leyenda { display: flex; gap: 1.5rem; font-size: 0.78rem; color: var(--text-dim); margin-bottom: 1rem; }
+.badge-primo { color: var(--accent); }
+.badge-normal { color: var(--text-dim); }
+
+.serie-display { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
+
+.fib-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: transform var(--transition);
+  min-width: 2.5rem;
+}
+
+.fib-chip:hover { transform: scale(1.1); }
+
+.fib-chip.primo {
+  background: rgba(0,229,160,0.15);
+  border: 1px solid rgba(0,229,160,0.4);
+  color: var(--accent);
+}
+
+.fib-chip.no-primo {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+.fib-chip .chip-label {
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-top: 0.2rem;
+}
+
+.tabla-display {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  max-height: 240px;
+  overflow-y: auto;
+  display: block;
+}
+
+.tabla-display table { width: 100%; border-collapse: collapse; }
+
+.tabla-display th {
+  background: var(--surface2);
+  color: var(--text-dim);
+  font-weight: 400;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  position: sticky;
+  top: 0;
+}
+
+.tabla-display td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--border); color: var(--text); }
+.tabla-display tr:last-child td { border-bottom: none; }
+.tabla-display .td-primo { color: var(--accent); font-weight: 700; }
+.tabla-display .td-no   { color: var(--text-dim); }
+
+/* ═══════════════════════════════════════════
+   CONCLUSIÓN
+═══════════════════════════════════════════ */
+.conclusion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.conclusion-item {
+  text-align: center;
+  padding: 2rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.conclusion-item:hover { border-color: var(--gold); transform: translateY(-4px); }
+.con-icon { display: block; font-size: 2.5rem; margin-bottom: 1rem; }
+.conclusion-item p { font-size: 0.88rem; color: var(--text); }
+
+/* ═══════════════════════════════════════════
+   ENLACES
+═══════════════════════════════════════════ */
+.links-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 2rem;
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.link-btn--gh { background: var(--surface2); border: 1px solid var(--border); color: var(--heading); }
+.link-btn--live { background: linear-gradient(135deg, var(--accent), #00b37e); color: #000; }
+.link-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+
+.links-note { font-size: 0.78rem; color: var(--text-dim); }
+.links-note code { color: var(--accent2); background: rgba(123,92,255,0.1); padding: 0.1rem 0.4rem; border-radius: 4px; }
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+/* ═══════════════════════════════════════════
+   ANIMACIONES
+═══════════════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%       { transform: translateX(-50%) translateY(8px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { text-shadow: 0 0 20px rgba(0,229,160,0.4); }
+  50%       { text-shadow: 0 0 40px rgba(0,229,160,0.8), 0 0 80px rgba(0,229,160,0.3); }
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  section { padding: 4rem 0 2rem; }
+  .tool-card--wide { grid-column: auto; }
+  .form-inline { flex-direction: column; align-items: stretch; }
+  .form-inline button { width: 100%; }
+  .links-row { flex-direction: column; }
+  .link-btn { justify-content: center; }
+  .algo-steps .step { flex-direction: column; gap: 0.5rem; }
+}
+
+@media (max-width: 480px) {
+  header h1 { font-size: 2.8rem; }
+  pre { font-size: 0.72rem; }
+  .clave-display { font-size: 1.4rem; }
+}
+  </style>
+</head>
+<body>
+
+  <canvas id="canvas-bg"></canvas>
+
+  <!-- ENCABEZADO -->
+  <header id="portada">
+    <div class="header-inner">
+      <div class="badge">Desafío Web · INF-111</div>
+      <h1>
+        <span class="word">Fibonacci</span>
+        <span class="ampersand">&</span>
+        <span class="word">Primos</span>
+      </h1>
+      <p class="subtitle">
+        Generación de claves seguras usando patrones matemáticos de la naturaleza
+      </p>
+      <div class="author-tag">Estudiante: <strong>Rodrigo Saavedra</strong></div>
+    </div>
+    <div class="scroll-hint">↓ explorar</div>
+  </header>
+
+  <main>
+
+    <!-- 01 CONTEXTO -->
+    <section id="contexto">
+      <div class="section-label">01 · Contexto</div>
+      <h2>¿Por qué necesitamos claves seguras?</h2>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <div class="card-icon">🔐</div>
+          <h3>El problema real</h3>
+          <p>Todos los días millones de contraseñas, PINs y códigos de acceso protegen nuestras cuentas bancarias, redes sociales y datos personales. Una clave débil o predecible puede ser descifrada en segundos.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌿</div>
+          <h3>La solución matemática</h3>
+          <p>La naturaleza ya inventó una secuencia impredecible: <strong>Fibonacci</strong>. Y la matemática pura nos da los <strong>números primos</strong>, usados en criptografía RSA para proteger internet. Combinarlos produce candidatos a claves con propiedades únicas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 ALGORITMO -->
+    <section id="algoritmo">
+      <div class="section-label">02 · Algoritmo</div>
+      <h2>¿Cómo funciona?</h2>
+      <div class="algo-steps">
+        <div class="step">
+          <span class="step-num">01</span>
+          <div class="step-body">
+            <h4>Generar la serie Fibonacci</h4>
+            <p>Comenzamos con <code>a=0, b=1</code>. Cada término siguiente es la suma de los dos anteriores: 0, 1, 1, 2, 3, 5, 8, 13, 21…</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">02</span>
+          <div class="step-body">
+            <h4>Filtrar los números primos</h4>
+            <p>Un número primo solo es divisible entre 1 y sí mismo. Revisamos cada término Fibonacci contando sus divisores con un ciclo.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">03</span>
+          <div class="step-body">
+            <h4>Construir la clave</h4>
+            <p>Los Fibonacci-primos encontrados se concatenan para formar una clave numérica larga, impredecible y matemáticamente sólida.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span>proyec.html — núcleo del algoritmo</span></div>
+        <pre><code><span class="c-kw">function</span> <span class="c-fn">esPrimo</span>(n) {
+  <span class="c-kw">if</span> (n &lt; 2) <span class="c-kw">return false</span>;
+  <span class="c-kw">let</span> contador = 0;
+  <span class="c-kw">for</span> (<span class="c-kw">let</span> i = 1; i &lt;= n; i++) {
+    <span class="c-kw">if</span> (n % i === 0) contador++;
+  }
+  <span class="c-kw">return</span> contador === 2;
+}
+
+<span class="c-kw">function</span> <span class="c-fn">fibonacciPrimos</span>(terminos) {
+  <span class="c-kw">let</span> a = 0, b = 1, c;
+  <span class="c-kw">let</span> primos = [];
+  <span class="c-kw">for</span> (<span class="c-kw">let</span> i = 0; i &lt; terminos; i++) {
+    <span class="c-kw">if</span> (<span class="c-fn">esPrimo</span>(a)) primos.push(a);
+    c = a + b;  a = b;  b = c;
+  }
+  <span class="c-kw">return</span> primos;
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- 03 HERRAMIENTA -->
+    <section id="herramienta">
+      <div class="section-label">03 · Herramienta</div>
+      <h2>Generador interactivo</h2>
+
+      <div class="tool-wrapper">
+
+        <div class="tool-card" id="panel-combinado">
+          <h3>🔑 Generador de Clave Segura</h3>
+          <p class="tool-desc">Ingresa cuántos términos Fibonacci quieres analizar y cuántos dígitos tendrá tu clave.</p>
+          <div class="form-group">
+            <label for="terminos">Términos Fibonacci a generar</label>
+            <input type="number" id="terminos" min="5" max="50" value="20" placeholder="Ej: 20" />
+          </div>
+          <div class="form-group">
+            <label for="longitud">Longitud de clave deseada (dígitos)</label>
+            <input type="number" id="longitud" min="4" max="30" value="8" placeholder="Ej: 8" />
+          </div>
+          <button id="btn-generar" onclick="generarClave()">⚡ Generar Clave</button>
+          <div id="resultado-clave" class="resultado hidden">
+            <div class="res-label">Tu clave segura</div>
+            <div id="clave-display" class="clave-display"></div>
+            <div id="info-clave" class="info-clave"></div>
+          </div>
+        </div>
+
+        <div class="tool-card" id="panel-primo">
+          <h3>🔍 Verificador de Número Primo</h3>
+          <p class="tool-desc">¿Tu número puede usarse como clave básica de seguridad? Descúbrelo aquí.</p>
+          <div class="form-group">
+            <label for="numero">Ingresa un número</label>
+            <input type="number" id="numero" min="1" max="999999" placeholder="Ej: 97" />
+          </div>
+          <button id="btn-verificar" onclick="verificarPrimo()">🔎 Verificar</button>
+          <div id="resultado-primo" class="resultado hidden">
+            <div id="primo-display" class="primo-display"></div>
+            <div id="info-primo" class="info-primo"></div>
+          </div>
+        </div>
+
+        <div class="tool-card tool-card--wide" id="panel-serie">
+          <h3>📊 Visualizador de Serie Fibonacci</h3>
+          <p class="tool-desc">Observa la secuencia completa e identifica cuáles valores son primos.</p>
+          <div class="form-group form-inline">
+            <div>
+              <label for="terminos-vis">Cantidad de términos</label>
+              <input type="number" id="terminos-vis" min="3" max="30" value="15" placeholder="Ej: 15" />
+            </div>
+            <button id="btn-visualizar" onclick="visualizarSerie()">📈 Visualizar</button>
+          </div>
+          <div id="resultado-serie" class="resultado hidden">
+            <div class="serie-leyenda">
+              <span class="badge-primo">● Primo</span>
+              <span class="badge-normal">● No primo</span>
+            </div>
+            <div id="serie-display" class="serie-display"></div>
+            <div id="tabla-display" class="tabla-display"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 04 CONCLUSIÓN -->
+    <section id="conclusion">
+      <div class="section-label">04 · Conclusión</div>
+      <h2>Matemáticas que protegen el mundo real</h2>
+      <div class="conclusion-grid">
+        <div class="conclusion-item">
+          <span class="con-icon">🌀</span>
+          <p>La serie de Fibonacci genera números impredecibles que no siguen un patrón lineal, dificultando su adivinación.</p>
+        </div>
+        <div class="conclusion-item">
+          <span class="con-icon">🔢</span>
+          <p>Los números primos son la base de RSA, el algoritmo que protege millones de transacciones bancarias diariamente.</p>
+        </div>
+        <div class="conclusion-item">
+          <span class="con-icon">⚡</span>
+          <p>Combinar ambos conceptos produce claves que son matemáticamente sólidas, fáciles de generar y difíciles de predecir.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 ENLACES -->
+    <section id="enlaces">
+      <div class="section-label">05 · Links</div>
+      <h2>Entregables</h2>
+      <div class="links-row">
+        <a href="#" class="link-btn link-btn--gh" id="link-repo">
+          <span>⌥</span> Repositorio GitHub
+        </a>
+        <a href="#" class="link-btn link-btn--live" id="link-live">
+          <span>◉</span> Página publicada
+        </a>
+      </div>
+      <p class="links-note">Reemplaza los <code>href="#"</code> con tus enlaces reales antes de entregar.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Desafío Web · Fibonacci & Números Primos · Rodrigo Saavedra · INF-111 · <span id="anio"></span></p>
+  </footer>
+
+  <script>
+/* ═══════════════════════════════════════════════════════════
+   Fibonacci & Números Primos — proyec.html
+   Desafío Web · INF-111 · Rodrigo Saavedra
+   Todas las interacciones usan document.getElementById()
+═══════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────
+   ALGORITMOS PRINCIPALES
+───────────────────────────────────────── */
+
+/**
+ * Determina si un número es primo.
+ * Cuenta sus divisores; si tiene exactamente 2, es primo.
+ */
+function esPrimo(n) {
+  if (n < 2) return false;
+  let contador = 0;
+  for (let i = 1; i <= n; i++) {
+    if (n % i === 0) {
+      contador++;
+    }
+  }
+  return contador === 2;
+}
+
+/**
+ * Genera la serie de Fibonacci con variables simples (sin vectores).
+ */
+function generarFibonacci(terminos) {
+  let a = 0;
+  let b = 1;
+  let c;
+  let serie = [];
+  for (let i = 0; i < terminos; i++) {
+    serie.push(a);
+    c = a + b;
+    a = b;
+    b = c;
+  }
+  return serie;
+}
+
+/**
+ * Filtra los números de Fibonacci que también son primos.
+ */
+function filtrarPrimos(serie) {
+  let primos = [];
+  for (let i = 0; i < serie.length; i++) {
+    if (esPrimo(serie[i])) {
+      primos.push(serie[i]);
+    }
+  }
+  return primos;
+}
+
+/* ─────────────────────────────────────────
+   FUNCIÓN 1: GENERADOR DE CLAVE SEGURA
+───────────────────────────────────────── */
+function generarClave() {
+  let terminos = parseInt(document.getElementById("terminos").value);
+  let longitud  = parseInt(document.getElementById("longitud").value);
+
+  if (isNaN(terminos) || terminos < 5 || terminos > 50) {
+    mostrarError("resultado-clave", "Ingresa entre 5 y 50 términos.");
+    return;
+  }
+  if (isNaN(longitud) || longitud < 4 || longitud > 30) {
+    mostrarError("resultado-clave", "La longitud debe estar entre 4 y 30 dígitos.");
+    return;
+  }
+
+  let serie  = generarFibonacci(terminos);
+  let primos = filtrarPrimos(serie);
+
+  let cadena = "";
+  for (let i = 0; i < primos.length; i++) {
+    cadena += String(primos[i]);
+  }
+
+  while (cadena.length < longitud) {
+    cadena += cadena;
+  }
+
+  let clave = cadena.substring(0, longitud);
+
+  document.getElementById("resultado-clave").classList.remove("hidden");
+  document.getElementById("clave-display").textContent = clave;
+  document.getElementById("info-clave").innerHTML =
+    `Se encontraron <span>${primos.length}</span> número(s) Fibonacci-primo(s) ` +
+    `en ${terminos} términos.<br>` +
+    `Fibonacci-primos usados: <span>${primos.join(", ") || "ninguno"}</span><br>` +
+    `Longitud de clave: <span>${longitud} dígitos</span>`;
+}
+
+/* ─────────────────────────────────────────
+   FUNCIÓN 2: VERIFICADOR DE NÚMERO PRIMO
+───────────────────────────────────────── */
+function verificarPrimo() {
+  let numero = parseInt(document.getElementById("numero").value);
+
+  if (isNaN(numero) || numero < 1 || numero > 999999) {
+    mostrarError("resultado-primo", "Ingresa un número entre 1 y 999,999.");
+    return;
+  }
+
+  let resultado = esPrimo(numero);
+
+  let divisores = [];
+  for (let i = 1; i <= numero; i++) {
+    if (numero % i === 0) {
+      divisores.push(i);
+    }
+  }
+
+  document.getElementById("resultado-primo").classList.remove("hidden");
+
+  let display = document.getElementById("primo-display");
+  let info    = document.getElementById("info-primo");
+
+  if (resultado) {
+    display.className = "primo-display es-primo";
+    display.innerHTML = `✓ ${numero} ES PRIMO`;
+    info.innerHTML =
+      `Este número es válido como clave de seguridad básica.<br>` +
+      `Solo tiene 2 divisores: <strong>1</strong> y <strong>${numero}</strong>.`;
+  } else {
+    display.className = "primo-display no-es-primo";
+    display.innerHTML = `✗ ${numero} NO ES PRIMO`;
+    let mostrados = divisores.length <= 10
+      ? divisores.join(", ")
+      : divisores.slice(0, 10).join(", ") + `… (${divisores.length} divisores total)`;
+    info.innerHTML =
+      `Este número no es recomendado como clave de seguridad básica.<br>` +
+      `Tiene ${divisores.length} divisores: <strong>${mostrados}</strong>.`;
+  }
+}
+
+/* ─────────────────────────────────────────
+   FUNCIÓN 3: VISUALIZADOR DE SERIE
+───────────────────────────────────────── */
+function visualizarSerie() {
+  let terminos = parseInt(document.getElementById("terminos-vis").value);
+
+  if (isNaN(terminos) || terminos < 3 || terminos > 30) {
+    mostrarError("resultado-serie", "Ingresa entre 3 y 30 términos.");
+    return;
+  }
+
+  let serie = generarFibonacci(terminos);
+
+  let chips = "";
+  for (let i = 0; i < serie.length; i++) {
+    let num   = serie[i];
+    let primo = esPrimo(num);
+    let clase = primo ? "primo" : "no-primo";
+    let label = primo ? "primo" : "";
+    chips +=
+      `<div class="fib-chip ${clase}" title="${primo ? "¡Número primo!" : "No es primo"}">` +
+        num +
+        (label ? `<span class="chip-label">${label}</span>` : "") +
+      `</div>`;
+  }
+
+  let filas = "";
+  for (let i = 0; i < serie.length; i++) {
+    let num   = serie[i];
+    let primo = esPrimo(num);
+    filas +=
+      `<tr>` +
+        `<td>${i + 1}</td>` +
+        `<td class="${primo ? "td-primo" : ""}">${num}</td>` +
+        `<td class="${primo ? "td-primo" : "td-no"}">${primo ? "✓ Sí" : "No"}</td>` +
+      `</tr>`;
+  }
+
+  let tabla =
+    `<table>` +
+      `<thead><tr><th>Término</th><th>Valor Fibonacci</th><th>¿Es primo?</th></tr></thead>` +
+      `<tbody>${filas}</tbody>` +
+    `</table>`;
+
+  document.getElementById("resultado-serie").classList.remove("hidden");
+  document.getElementById("serie-display").innerHTML = chips;
+  document.getElementById("tabla-display").innerHTML  = tabla;
+}
+
+/* ─────────────────────────────────────────
+   UTILIDAD: MENSAJES DE ERROR
+───────────────────────────────────────── */
+function mostrarError(idContenedor, mensaje) {
+  let contenedor = document.getElementById(idContenedor);
+  contenedor.classList.remove("hidden");
+  contenedor.innerHTML =
+    `<div style="color:var(--danger);font-size:0.85rem;padding:0.75rem;
+     background:rgba(255,77,109,0.08);border:1px solid rgba(255,77,109,0.25);
+     border-radius:8px;">⚠ ${mensaje}</div>`;
+}
+
+/* ─────────────────────────────────────────
+   CANVAS ANIMADO — PARTÍCULAS DE FONDO
+───────────────────────────────────────── */
+(function initCanvas() {
+  const canvas = document.getElementById("canvas-bg");
+  const ctx    = canvas.getContext("2d");
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function randomParticle() {
+    return {
+      x:    Math.random() * W,
+      y:    Math.random() * H,
+      r:    Math.random() * 1.5 + 0.3,
+      vx:   (Math.random() - 0.5) * 0.3,
+      vy:   (Math.random() - 0.5) * 0.3,
+      alpha: Math.random() * 0.5 + 0.1,
+    };
+  }
+
+  function init() {
+    resize();
+    particles = [];
+    for (let i = 0; i < 80; i++) {
+      particles.push(randomParticle());
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        let dx   = particles[i].x - particles[j].x;
+        let dy   = particles[i].y - particles[j].y;
+        let dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(0,229,160,${0.06 * (1 - dist / 120)})`;
+          ctx.lineWidth   = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    for (let i = 0; i < particles.length; i++) {
+      let p = particles[i];
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,229,160,${p.alpha})`;
+      ctx.fill();
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener("resize", init);
+  init();
+  draw();
+})();
+
+/* ─────────────────────────────────────────
+   AÑO ACTUAL EN FOOTER
+───────────────────────────────────────── */
+document.getElementById("anio").textContent = new Date().getFullYear();
+
+/* ─────────────────────────────────────────
+   ENTER EN INPUTS
+───────────────────────────────────────── */
+document.getElementById("terminos").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") generarClave();
+});
+document.getElementById("longitud").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") generarClave();
+});
+document.getElementById("numero").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") verificarPrimo();
+});
+document.getElementById("terminos-vis").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") visualizarSerie();
+});
+  </script>
+
+</body>
+</html>
